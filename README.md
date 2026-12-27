@@ -10,10 +10,13 @@ Entrenador sin conexión para el examen teórico STS de drones de AESA (escenari
 
 > **No es una app oficial ni usa preguntas de AESA.** Las preguntas son originales, escritas a partir del temario y del reglamento, y pueden tener errores. Si algo no cuadra, manda el texto legal.
 
-## Usarla
+## Descargar
 
-- **Cualquier sistema:** descarga [`EntrenadorSTS.html`](EntrenadorSTS.html) (botón «Download raw file») y ábrelo con el navegador. No necesita conexión ni instalación.
-- **Windows y Linux:** cuando haya una versión publicada, el programa estará en [Releases](https://github.com/Dabelu/EntrenadorSTS/releases). El de Windows va en un ZIP y no está firmado, así que SmartScreen puede avisar: «Más información» y «Ejecutar de todas formas».
+En [Releases](https://github.com/Dabelu/EntrenadorSTS/releases/latest):
+
+- **Cualquier sistema:** `EntrenadorSTS.html`. Ábrelo con el navegador; no necesita conexión ni instalación.
+- **Windows:** `EntrenadorSTS-Windows.zip`. Descomprime y abre el `.exe`, no se instala. No está firmado: si SmartScreen avisa, «Más información» y «Ejecutar de todas formas».
+- **Linux:** el `.AppImage`. Dale permiso de ejecución y ábrelo.
 
 El progreso se guarda en tu navegador o en tu equipo. No se envía a ningún sitio.
 
