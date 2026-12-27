@@ -1,0 +1,16 @@
+{
+  "name": "entrenador-sts",
+  "version": "1.0.0",
+  "description": "Entrenador sin conexión para el examen teórico STS de drones (AESA)",
+  "author": "Dabelu",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

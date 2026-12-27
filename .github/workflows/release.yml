@@ -1,0 +1,60 @@
+name: Release
+
+# Al publicar una release se compilan el programa de Windows (en un ZIP) y el AppImage
+# de Linux, y se adjuntan junto con el HTML.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Instalar herramientas de escritorio
+        working-directory: desktop
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Compilar Windows y Linux
+        working-directory: desktop
+        run: npm run dist
+      # Muchos navegadores bloquean un .exe suelto: se reparte dentro de un ZIP.
+      - name: Empaquetar
+        run: |
+          cd dist-desktop
+          zip -9 EntrenadorSTS-Windows.zip *.exe
+          cp ../EntrenadorSTS.html .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EntrenadorSTS
+          path: |
+            dist-desktop/*.zip
+            dist-desktop/*.AppImage
+            dist-desktop/EntrenadorSTS.html
+      - name: Adjuntar a la release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-desktop/*.zip
+            dist-desktop/*.AppImage
+            dist-desktop/EntrenadorSTS.html

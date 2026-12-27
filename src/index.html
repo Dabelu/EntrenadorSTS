@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Entrenador STS</title>
+<meta name="claude:search" content="Entrenador para el examen teórico STS de drones (escenarios estándar STS-01 y STS-02, AESA). Se practica por materias con explicación en cada respuesta, se repasan los fallos y se hacen simulacros de 40 preguntas en 40 minutos. Ocho drones suben sobre un paisaje según las preguntas dominadas. Test, quiz, autoescuela de drones.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Tipografía B612: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612), SIL Open Font License 1.1 -->
+<style>
+/*FONTS*/
+/* Tintas de carta aeronáutica: azul de espacio aéreo, ocre de relieve, magenta de zona restringida */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b2d);--ink:light-dark(#10233a,#eaf1fa);--soft:light-dark(#4a5b70,#a9bad0);--line:light-dark(#c9d3df,#33465f);
+--sky:light-dark(#1f66ad,#123a69);--hill1:light-dark(#e3bd74,#6f5427);--hill2:light-dark(#c4924a,#4d3818);--mag:light-dark(#b8126f,#ff86c6);--onmag:light-dark(#fff,#3a0221);
+--ok:light-dark(#1a5c9e,#8cc4ff);--okbg:light-dark(#e2effc,#16365a);--ko:light-dark(#b5290f,#ff9d85);--kobg:light-dark(#fdeae5,#4a1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 B612,Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05}h2{font-size:clamp(23px,3vw,29px);line-height:1.2}
+.w{max-width:1120px;margin:0 auto;padding-inline:16px}
+button,.b{font:inherit;color:inherit;cursor:pointer}
+.b{min-height:46px;padding:9px 18px;border:2px solid currentColor;border-radius:6px;background:none;font-weight:700}
+.b.p{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.b:disabled{opacity:.45;cursor:default}
+.fila{display:flex;flex-wrap:wrap;gap:10px}
+.soft{color:var(--soft)}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="v-inicio">
+<style>
+.cab{background:var(--sky);color:#fff}
+.cab .w{padding-top:26px}
+.cab .arriba{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.cab p{max-width:52ch;margin-top:8px}
+.cab :focus-visible{outline-color:#fff}
+.cab .b.p{background:#b8126f;border-color:#b8126f;color:#fff}
+.cielo{position:relative;height:clamp(300px,46vh,400px);margin-top:14px;background:var(--sky);color:#fff;overflow:hidden}
+.cielo svg.tierra{position:absolute;inset:auto 0 0;width:100%;height:96px}
+.plot{position:absolute;inset:70px 0 66px}
+.plot .cols{position:absolute;inset:0;max-width:1120px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.raya{position:absolute;inset-inline:0;border-top:1px solid #ffffff4d}
+.raya.meta{border-top:3px dashed #fff}
+.ley{position:absolute;top:8px;inset-inline-start:max(16px,calc(50% - 544px));font-size:14px;display:flex;align-items:center;gap:9px}.ley::before{content:"";width:38px;border-top:3px dashed #fff}
+.col{position:relative;border:0;background:none;padding:0;color:#fff;height:calc(100% + 60px);display:block}
+.col i{position:absolute;left:50%;bottom:60px;width:0;border-left:2px dotted #fff;height:calc((100% - 60px)*var(--h));transition:height .9s cubic-bezier(.2,.7,.2,1)}
+.col svg{position:absolute;left:50%;width:min(58px,96%);transform:translate(-50%,50%);bottom:calc(60px + (100% - 60px)*var(--h) + 8px);transition:bottom .9s cubic-bezier(.2,.7,.2,1)}
+.col b{position:absolute;inset-inline:0;bottom:6px;font-size:17px;line-height:1.2;color:#10233a;text-align:center}
+.col small{display:none;font-size:13px;font-weight:400}
+:root[data-theme=dark] .col b{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .col b{color:#fff}}
+button.col:hover svg{filter:drop-shadow(0 0 6px #fff)}
+@media(min-width:860px){.col small{display:block}}
+@media(max-width:560px){.cab .fila{display:grid;grid-template-columns:1fr 1fr;width:100%}.cab .fila .b{padding-inline:8px;font-size:15px}.cab #b-sim{grid-column:1/-1}}
+</style>
+<header class="cab"><div class="w"><div class="arriba">
+<div><h1>Entrenador STS</h1><p id="estado">Cada dron es una materia del temario. Sube cuando dominas sus preguntas.</p></div>
+<div class="fila"><button class="b p" id="b-sim">Empezar simulacro</button><button class="b" id="b-todo">Practicar todo</button><button class="b" id="b-fallos">Repasar fallos</button></div>
+</div></div><div class="cielo" id="cielo"></div></header>
+
+<style>
+.sec{padding-block:34px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 40px;margin-top:14px}
+.mat{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding-block:13px;border-top:1px solid var(--line)}
+.mat>b{font-size:30px;line-height:1;color:var(--ok)}
+.mat h3{font-size:16px;line-height:1.35}
+.mat p{font-size:14px;color:var(--soft)}
+.mat .b{padding-inline:13px;font-size:15px}
+</style>
+<section class="sec w"><h2>Practica por materias</h2><p class="soft" style="margin-top:6px">Tandas de 20 preguntas con la explicación al momento. Salen antes las falladas y las que no has visto.</p><div class="mats" id="mats"></div></section>
+
+<style>
+.hist{display:grid;gap:10px;margin-top:16px}
+.sm{display:grid;grid-template-columns:minmax(0,150px) 1fr minmax(0,112px);gap:12px;align-items:center;font-size:15px}
+.sm .pista{position:relative;height:24px;background:light-dark(#e7edf4,#22344d)}
+.sm .pista i{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.sm .pista i.no{background:var(--ko)}
+.sm .pista::after{content:"";position:absolute;inset:-4px auto -4px 75%;border-left:3px dashed var(--ink)}
+.sm b{white-space:nowrap}
+@media(max-width:560px){.sm{grid-template-columns:1fr auto}.sm .pista{grid-column:1/-1;grid-row:2}}
+.info{border-top:1px solid var(--line)}
+.info summary{cursor:pointer;font-weight:700;padding-block:14px;min-height:44px}
+.info ul{margin:0 0 16px;padding-inline-start:20px;max-width:72ch}.info li{margin-bottom:7px}
+a{color:var(--ok)}
+.pie{padding-block:18px 40px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;font-size:14px;color:var(--soft)}
+.pie .b{font-size:14px}
+</style>
+<section class="sec w" id="s-hist" hidden style="padding-top:0"><h2>Tus simulacros</h2><p class="soft" style="margin-top:6px">La línea discontinua marca el 75 % que hace falta para aprobar.</p><div class="hist" id="hist"></div></section>
+<section class="w"><details class="info"><summary>Cómo es el examen y qué cubre esta app</summary><ul>
+<li>Con A1/A3 son 40 preguntas en 40 minutos sobre las 8 materias. Si además tienes el A2, son 30 preguntas en 30 minutos sobre las 5 primeras.</li>
+<li>Se aprueba con el 75 %: 30 de 40, o 23 de 30.</li>
+<li>Tienes 2 intentos y 30 días desde que se envía la notificación de acceso.</li>
+<li>El simulacro reparte las preguntas por igual entre materias. AESA no publica su reparto real ni si los fallos restan, así que aquí no restan.</li>
+<li>Las preguntas son originales, escritas a partir del temario y del reglamento. No son preguntas oficiales de AESA. Si algo no te cuadra, manda el texto legal.</li>
+<li>Fuentes: <a href="https://www.seguridadaerea.gob.es/es/node/2869">página del examen en AESA</a>, <a href="https://www.seguridadaerea.gob.es/sites/default/files/Temario.examen.conocimientos.teoricos.Syllabus.pdf">temario STS (ed. 2)</a> y <a href="https://www.easa.europa.eu/et/downloads/105852/en">Apéndice 1 en EASA</a>.</li>
+</ul></details>
+<div class="pie"><span id="guardado">Tu progreso se guarda en este navegador.</span><button class="b" id="b-borrar">Borrar progreso</button></div></section>
+</main>
+
+<main id="v-previa" hidden>
+<style>
+.previa{max-width:680px;padding-block:32px}
+.ops2{display:grid;gap:12px;margin-block:22px;border:0;padding:0}
+.ops2 label{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;border:2px solid var(--line);border-radius:6px;padding:15px;cursor:pointer}
+.ops2 label:has(:checked){border-color:var(--mag)}
+.ops2 input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--mag)}
+.ops2 b,.ops2 span{display:block}
+</style>
+<div class="w previa"><h2 tabindex="-1">Simulacro de examen</h2>
+<p style="margin-top:8px">No verás las respuestas hasta entregar. Puedes saltar preguntas, marcarlas y volver atrás. Al acabar el tiempo se entrega solo.</p>
+<fieldset class="ops2"><legend hidden>Tipo de examen</legend>
+<label><input type="radio" name="perfil" id="perfil-a1" value="A1" checked><span><b>Tengo A1/A3</b><span class="soft">40 preguntas, 40 minutos, 8 materias</span></span></label>
+<label><input type="radio" name="perfil" id="perfil-a2" value="A2"><span><b>Tengo A1/A3 y también A2</b><span class="soft">30 preguntas, 30 minutos, materias 1 a 5</span></span></label></fieldset>
+<div class="fila"><button class="b p" id="b-arranca">Empezar ahora</button><button class="b" data-ir="inicio">Volver</button></div></div>
+</main>
+
+<main id="v-preg" hidden>
+<style>
+.barra{position:sticky;top:0;z-index:2;background:var(--sky);color:#fff}
+.barra .w{display:flex;align-items:center;gap:8px 18px;min-height:60px;padding-block:7px}
+.barra b{flex:1;font-size:16px;line-height:1.3}
+.reloj{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.reloj.poco{background:#fff;color:#b5290f;padding:2px 9px;border-radius:4px}
+.barra .b{min-height:44px;padding:6px 13px;font-size:15px}.barra :focus-visible{outline-color:#fff}
+.avance{height:6px;background:#ffffff40}.avance i{display:block;height:100%;background:#fff;transition:width .25s}
+.lienzo{display:grid;gap:30px;padding-block:28px 60px;max-width:760px}
+.lienzo.sim{max-width:1120px}
+@media(min-width:960px){.lienzo.sim{grid-template-columns:minmax(0,1fr) 300px;gap:56px}}
+.tema{font-size:14px;color:var(--soft);margin-bottom:8px}
+.ops{display:grid;gap:10px;margin-block:22px 20px}
+.op{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:start;min-height:56px;padding:11px 14px;border:2px solid var(--line);border-radius:6px;background:var(--bg);line-height:1.4}
+.op>b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;font-size:15px}
+.op em{display:block;font-style:normal;font-weight:700;font-size:14px}
+.op:not(:disabled):hover{border-color:var(--ink)}
+.op:disabled{cursor:default}
+.op.sel{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag)}.op.sel>b{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.op.bien{border-color:var(--ok);background:var(--okbg)}.op.bien>b,.op.bien em{color:var(--ok)}
+.op.mal{border-color:var(--ko);background:var(--kobg)}.op.mal>b,.op.mal em{color:var(--ko)}
+#b-sig{scroll-margin-block:20px}
+.exp{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:22px;max-width:68ch}
+.exp p+p{margin-top:8px;font-size:14px;color:var(--soft)}
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-block:12px 18px}
+.mapa button{position:relative;height:44px;border:2px solid var(--line);border-radius:4px;background:none;font-size:15px}
+.mapa .r{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.mapa .aqui{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.mapa .m::after{content:"";position:absolute;top:-2px;right:-2px;border:8px solid;border-color:var(--mag) var(--mag) transparent transparent}
+</style>
+<div class="barra"><div class="w"><b id="p-num"></b><span class="reloj" id="reloj" role="timer" hidden></span><button class="b" id="b-salir">Salir</button></div><div class="avance"><i id="p-av"></i></div></div>
+<div class="w lienzo" id="lienzo"><div>
+<p class="tema" id="p-tema"></p><h2 id="p-q" tabindex="-1"></h2>
+<div class="ops" id="p-ops"></div>
+<div class="exp" id="p-exp" hidden role="status"></div>
+<div class="fila"><button class="b" id="b-ant">Anterior</button><button class="b p" id="b-sig">Siguiente</button><button class="b" id="b-marca">Marcar para revisar</button></div>
+</div><aside id="p-lado" hidden><h3>Preguntas</h3><div class="mapa" id="mapa"></div><button class="b p" id="b-entrega" style="width:100%">Entregar examen</button></aside></div>
+</main>
+
+<main id="v-res" hidden>
+<style>
+.rev{border-top:1px solid var(--line);padding-block:18px;max-width:76ch}
+.rev h3{font-size:17px;line-height:1.4;margin-bottom:10px}
+.rev p{margin-bottom:6px}.rev .k{color:var(--ko);font-weight:700}.rev .o{color:var(--ok);font-weight:700}
+.rev small{font-size:14px;color:var(--soft)}
+dialog{border:0;border-radius:8px;padding:24px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a1626b0}dialog p{margin-block:10px 20px}
+</style>
+<header class="cab"><div class="w"><div class="arriba"><div><h1 id="r-tit" tabindex="-1"></h1><p id="r-txt"></p></div>
+<div class="fila"><button class="b p" id="r-1"></button><button class="b" data-ir="inicio">Volver al inicio</button></div></div></div><div class="cielo" id="r-cielo"></div></header>
+<section class="sec w"><h2 id="r-h"></h2><div id="r-lista" style="margin-top:16px"></div></section>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-t"><h2 id="d-t"></h2><p id="d-p"></p><div class="fila"><button class="b p" id="d-si"></button><button class="b" id="d-no">Cancelar</button></div></dialog>
+
+<script>
+/*BANK*/
+</script>
+<script>
+/*APP*/
+</script>
+</body></html>

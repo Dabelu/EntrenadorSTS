@@ -1,0 +1,33 @@
+{
+  "name": "entrenador-sts-desktop",
+  "productName": "Entrenador STS",
+  "version": "1.0.0",
+  "description": "Entrenador sin conexión para el examen teórico STS de drones (AESA)",
+  "author": "Dabelu",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "app": "node scripts/copia-app.mjs",
+    "start": "npm run app && electron .",
+    "dist": "npm run app && electron-builder --win portable --linux AppImage --x64"
+  },
+  "build": {
+    "appId": "com.dabelu.entrenadorsts",
+    "productName": "Entrenador STS",
+    "directories": { "output": "../dist-desktop", "buildResources": "build" },
+    "files": ["main.js", "app/**", "build/icon.png"],
+    "electronLanguages": ["es", "en-US"],
+    "afterPack": "scripts/after-pack.cjs",
+    "win": { "target": "portable", "icon": "build/icon.ico", "signAndEditExecutable": false },
+    "portable": { "artifactName": "EntrenadorSTS-${version}-portable.exe" },
+    "linux": { "target": "AppImage", "icon": "build/icon.png", "category": "Education", "synopsis": "Entrenador para el examen teórico STS de drones" },
+    "appImage": { "artifactName": "EntrenadorSTS-${version}-x86_64.AppImage" },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "resedit": "3.1.1"
+  }
+}
