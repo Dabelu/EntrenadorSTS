@@ -25,7 +25,7 @@ exports.default = async function afterPack(ctx) {
       ProductName: ctx.packager.appInfo.productName,
       FileDescription: ctx.packager.appInfo.productName,
       CompanyName: 'Dabelu',
-      LegalCopyright: '© 2026 Dabelu · MIT',
+      LegalCopyright: '© 2026 Dabelu. Todos los derechos reservados',
       OriginalFilename: exeName,
       InternalName: ctx.packager.appInfo.productName,
     });
