@@ -53,4 +53,4 @@ npm run dist                # programas de Windows y Linux en dist-desktop/
 
 ## Licencia
 
-Código y preguntas: [MIT](LICENSE). Tipografía B612: [SIL Open Font License 1.1](fonts/OFL.txt).
+Código y preguntas: © 2026 Dabelu, [todos los derechos reservados](LICENSE). Puedes descargar la app y usarla gratis para uso personal. Tipografía B612: [SIL Open Font License 1.1](fonts/OFL.txt).
