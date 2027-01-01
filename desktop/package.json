@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Entrenador sin conexión para el examen teórico STS de drones (AESA)",
   "author": "Dabelu",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
   "scripts": {
